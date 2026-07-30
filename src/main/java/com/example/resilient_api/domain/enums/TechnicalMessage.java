@@ -14,7 +14,6 @@ public enum TechnicalMessage {
     INVALID_REQUEST("400", "Solicitud inválida, verifique los datos", ""),
     INVALID_PARAMETERS(INVALID_REQUEST.getCode(), "Parámetros inválidos, verifique los datos", ""),
     INVALID_BOOTCAMP_REQUEST("400", "Solicitud de bootcamps inválida, verifique los datos", BOOTCAMPS_PARAM),
-    INVALID_EMAIL("403", "Correo electrónico inválido, verifique la información", "email"),
     INVALID_MESSAGE_ID("404", "Message ID inválido, verifique la información", "messageId"),
     UNSUPPORTED_OPERATION("501", "Método no soportado, por favor intente nuevamente", ""),
     USER_CREATED("201", "Usuario creado exitosamente", ""),

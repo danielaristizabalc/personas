@@ -28,14 +28,9 @@ import java.util.Map;
 public class BootcampValidatorAdapter implements BootcampValidatorGateway {
 
     private final WebClient webClient;
-    private final Retry retry;
-    private final Bulkhead bulkhead;
 
-    public BootcampValidatorAdapter(BootcampValidatorProperties bootcampValidatorProperties,
-                                    Retry retry,
-                                    Bulkhead bulkhead) {
-        this.retry = retry;
-        this.bulkhead = bulkhead;
+    public BootcampValidatorAdapter(BootcampValidatorProperties bootcampValidatorProperties) {
+
         this.webClient = WebClient.builder()
                 .baseUrl(bootcampValidatorProperties.getBaseUrl())
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
@@ -57,8 +52,6 @@ public class BootcampValidatorAdapter implements BootcampValidatorGateway {
                 .map(BootcampValidationResponse::data)
                 .map(BootcampValidationResponse.Data::bootcamps)
                 .doOnNext(response -> log.info("Received bootcamp validation response for messageId: {}: {}", messageId, response))
-                .transformDeferred(RetryOperator.of(retry))
-                .transformDeferred(mono -> Mono.defer(() -> bulkhead.executeSupplier(() -> mono)))
                 .doOnTerminate(() -> log.info("Completed bootcamp validation process for messageId: {}", messageId))
                 .doOnError(e -> log.error("Error occurred in bootcamp validation for messageId: {}", messageId, e));
     }

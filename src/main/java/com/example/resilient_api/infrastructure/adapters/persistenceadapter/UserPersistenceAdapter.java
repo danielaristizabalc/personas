@@ -31,4 +31,10 @@ public class UserPersistenceAdapter implements UserPersistencePort {
         return userRepository.existsById(userId);
     }
 
+    @Override
+    public Mono<User> findById(Long userId) {
+        return userRepository.findById(userId)
+                .map(userEntityMapper::toModel);
+    }
+
 }

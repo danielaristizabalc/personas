@@ -4,10 +4,17 @@ import com.example.resilient_api.domain.enums.TechnicalMessage;
 import com.example.resilient_api.domain.exceptions.BusinessException;
 import com.example.resilient_api.domain.model.BootcampValidationItem;
 import com.example.resilient_api.domain.model.UserBootcamp;
+import com.example.resilient_api.domain.model.User;
 import com.example.resilient_api.domain.spi.BootcampValidatorGateway;
+import com.example.resilient_api.domain.spi.ReportRegistrationGateway;
 import com.example.resilient_api.domain.spi.UserBootcampPersistencePort;
 import com.example.resilient_api.domain.spi.UserPersistencePort;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
+import reactor.core.publisher.Flux;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -20,18 +27,23 @@ import java.util.stream.Collectors;
 
 public class BootcampEnrollmentUseCase {
 
+    private static final Logger log = LoggerFactory.getLogger(BootcampEnrollmentUseCase.class);
+
     private static final int MAX_BOOTCAMPS = 5;
 
     private final UserPersistencePort userPersistencePort;
     private final UserBootcampPersistencePort userBootcampPersistencePort;
     private final BootcampValidatorGateway bootcampValidatorGateway;
+    private final ReportRegistrationGateway reportRegistrationGateway;
 
     public BootcampEnrollmentUseCase(UserPersistencePort userPersistencePort,
                                       UserBootcampPersistencePort userBootcampPersistencePort,
-                                      BootcampValidatorGateway bootcampValidatorGateway) {
+                                      BootcampValidatorGateway bootcampValidatorGateway,
+                                      ReportRegistrationGateway reportRegistrationGateway) {
         this.userPersistencePort = userPersistencePort;
         this.userBootcampPersistencePort = userBootcampPersistencePort;
         this.bootcampValidatorGateway = bootcampValidatorGateway;
+        this.reportRegistrationGateway = reportRegistrationGateway;
     }
 
     public Mono<Void> enrollBootcamps(Long userId, List<Long> bootcampIds, String messageId) {
@@ -51,7 +63,8 @@ public class BootcampEnrollmentUseCase {
                 .then(validateRequestedBootcamps(normalizedBootcampIds, messageId))
                 .flatMap(requestedBootcamps -> validateCapacityAndOverlap(userId, requestedBootcamps, messageId)
                         .thenReturn(requestedBootcamps))
-                .flatMap(requestedBootcamps -> saveEnrollments(userId, requestedBootcamps))
+                .flatMap(requestedBootcamps -> saveEnrollments(userId, requestedBootcamps)
+                    .doOnSuccess(savedEnrollments -> sendReportsAsync(userId, requestedBootcamps)))
                 .then();
     }
 
@@ -165,4 +178,18 @@ public class BootcampEnrollmentUseCase {
         return userBootcampPersistencePort.saveAll(userBootcamps)
                 .collectList();
     }
+
+        private void sendReportsAsync(Long userId, List<BootcampValidationItem> bootcamps) {
+            userPersistencePort.findById(userId)
+                .flatMap(user -> Flux.fromIterable(bootcamps)
+                    .flatMap(bootcamp -> reportRegistrationGateway.sendRegistrationReport(
+                        bootcamp.id(),
+                        user.name(),
+                        user.email()))
+                    .then())
+                .doOnError(error -> log.error("Error enviando reporte de inscripción para userId {}", userId, error))
+                .onErrorResume(error -> Mono.empty())
+                .subscribeOn(Schedulers.boundedElastic())
+                .subscribe();
+        }
 }

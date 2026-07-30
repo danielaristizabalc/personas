@@ -1,7 +1,7 @@
 package com.example.resilient_api.application.config;
 
 import com.example.resilient_api.domain.spi.BootcampValidatorGateway;
-import com.example.resilient_api.domain.spi.EmailValidatorGateway;
+import com.example.resilient_api.domain.spi.ReportRegistrationGateway;
 import com.example.resilient_api.domain.spi.UserPersistencePort;
 import com.example.resilient_api.domain.spi.UserBootcampPersistencePort;
 import com.example.resilient_api.domain.usecase.BootcampEnrollmentUseCase;
@@ -36,14 +36,15 @@ public class UseCasesConfig {
         }
 
         @Bean
-        public UserServicePort usersServicePort(UserPersistencePort usersPersistencePort, EmailValidatorGateway emailValidatorGateway){
-                return new UserUseCase(usersPersistencePort, emailValidatorGateway);
+        public UserServicePort usersServicePort(UserPersistencePort usersPersistencePort){
+                return new UserUseCase(usersPersistencePort);
         }
 
         @Bean
         public BootcampEnrollmentUseCase bootcampEnrollmentUseCase(UserPersistencePort usersPersistencePort,
                                                                    UserBootcampPersistencePort userBootcampPersistencePort,
-                                                                   BootcampValidatorGateway bootcampValidatorGateway) {
-                return new BootcampEnrollmentUseCase(usersPersistencePort, userBootcampPersistencePort, bootcampValidatorGateway);
+                                                                   BootcampValidatorGateway bootcampValidatorGateway,
+                                                                   ReportRegistrationGateway reportRegistrationGateway) {
+                return new BootcampEnrollmentUseCase(usersPersistencePort, userBootcampPersistencePort, bootcampValidatorGateway, reportRegistrationGateway);
         }
 }

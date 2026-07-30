@@ -33,19 +33,17 @@ management:
       enabled: false
     refresh:
       enabled: false
-email-validator:
-  base-url: "${EMAIL_VALIDATOR_BASE_URL:https://emailvalidation.abstractapi.com/v1/}"
-  api-key: "${EMAIL_VALIDATOR_API_KEY:3b1d9eb55cfe489dae5ab293b4234e0d}"
-  timeout: "${EMAIL_VALIDATOR_TIMEOUT:500}"
 bootcamp-validator:
   base-url: "${BOOTCAMP_VALIDATOR_BASE_URL:http://localhost:8082}"
+report-registration:
+  base-url: "${REPORT_REGISTRATION_BASE_URL:http://localhost:8084}"
 resilience4j.circuitbreaker:
   circuit-breaker-aspect-order: 1
   configs:
     default:
       register-health-indicator: true
   instances:
-    emailValidator:
+    bootcampValidator:
       base-config: default
       failure-rate-threshold: 50
       slow-call-rate-threshold: 50
@@ -68,20 +66,8 @@ resilience4j:
         exponentialBackoffMultiplier: 2.0
         maxWaitDuration: 10000ms  # Duración máxima del backoff
         initialInterval: 500ms    # Intervalo inicial para el backoff
-    instances:
-      emailValidatorRetry:
-        maxAttempts: 5
-        waitDuration: 1000ms
-        enableExponentialBackoff: true
-        exponentialBackoffMultiplier: 1.5
-        maxWaitDuration: 10000ms  # Duración máxima del backoff
-        initialInterval: 500ms    # Intervalo inicial para el backoff
   bulkhead:
     configs:
       default:
         maxConcurrentCalls: 10
         maxWaitDuration: 500ms
-    instances:
-      emailValidatorBulkhead:
-        maxConcurrentCalls: 5
-        maxWaitDuration: 1s

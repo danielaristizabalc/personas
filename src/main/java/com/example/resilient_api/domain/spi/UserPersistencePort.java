@@ -7,4 +7,5 @@ public interface UserPersistencePort {
     Mono<User> save(User user);
     Mono<Boolean> existByEmail(String email);
     Mono<Boolean> existsById(Long userId);
+    Mono<User> findById(Long userId);
 }
