@@ -50,7 +50,7 @@ public class BootcampEnrollmentHandlerImpl {
                 .flatMap(body -> bootcampEnrollmentUseCase.enrollBootcamps(userId, body.idBootcamps(), messageId)
                         .doOnSuccess(unused -> log.info("Bootcamps enrolled successfully for userId: {} with messageId: {}", userId, messageId))
                 )
-                .flatMap(unused -> ServerResponse
+                .then(ServerResponse
                         .status(HttpStatus.CREATED)
                         .bodyValue(TechnicalMessage.BOOTCAMPS_ENROLLED.getMessage()))
                 .contextWrite(buildContext(messageId))
