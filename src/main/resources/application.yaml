@@ -33,6 +33,11 @@ management:
       enabled: false
     refresh:
       enabled: false
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
 bootcamp-validator:
   base-url: "${BOOTCAMP_VALIDATOR_BASE_URL:http://localhost:8082}"
 report-registration:
